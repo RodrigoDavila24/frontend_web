@@ -177,4 +177,45 @@ describe('MapView', () => {
     expect(screen.getAllByTestId('route-line')).toHaveLength(4);
     expect(screen.getByText(/resguardado/)).toBeInTheDocument();
   });
+
+  it('opens the guided assistant from a small button of the map column, above «3D» and the wind', () => {
+    const open = jest.fn();
+    const fastestRoute = {
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [-0.89, 41.64],
+          [-0.88, 41.65],
+        ],
+      },
+      windStretches: [{ from: 0, to: 1, exposure: 60 }],
+    };
+    render(<MapView fastestRoute={fastestRoute} showWind onOpenGuidedAssistant={open} />);
+
+    const button = screen.getByRole('button', { name: 'Te ayudo paso a paso' });
+    // An icon: the name is for screen readers and the tooltip for the mouse.
+    expect(button).toHaveAttribute('title', 'Te ayudo paso a paso');
+    expect(button).toHaveTextContent('');
+    expect(button).toHaveAttribute('data-tour', 'guided-assistant');
+    fireEvent.click(button);
+    expect(open).toHaveBeenCalledTimes(1);
+
+    // One column: the assistant, «3D» and, right under it, the wind.
+    const column = button.closest('.map-side-buttons');
+    expect(
+      [...column.querySelectorAll('button')].map((item) => item.getAttribute('aria-label'))
+    ).toEqual([
+      'Te ayudo paso a paso',
+      'Ver en 3D el sol y las sombras',
+      'Pintar la ruta según el viento',
+    ]);
+  });
+
+  it('has no assistant button when it cannot be opened', () => {
+    render(<MapView />);
+    expect(screen.queryByRole('button', { name: 'Te ayudo paso a paso' })).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Ver en 3D el sol y las sombras' })
+    ).toBeInTheDocument();
+  });
 });

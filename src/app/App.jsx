@@ -331,6 +331,8 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
           onNavigationDrag={navigation.pauseFollowing}
           solarDate={solarDateTime.date}
           solarTime={solarDateTime.time}
+          // Not while walking a route nor with the assistant already open, as with the route panel.
+          onOpenGuidedAssistant={navigation.isActive || guided.isOpen ? null : guided.open}
         />
       }
       sidebar={
@@ -353,7 +355,6 @@ export function App({ userMenu = null, user = null, onSaveTutorialStatus = null 
               geolocation={geolocation.geolocation}
               onClearGeolocationMessage={geolocation.clearGeolocationMessage}
               onCalculateRoute={() => calculateRoute(routePoints.origin, routePoints.destination)}
-              onOpenGuidedAssistant={guided.open}
               originInput={routePoints.originInput}
               destinationInput={routePoints.destinationInput}
               onEditPoint={withSelectionUpdated(routePoints.editPoint)}

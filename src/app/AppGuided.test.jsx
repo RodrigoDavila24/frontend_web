@@ -44,7 +44,13 @@ jest.mock('../features/weather/WeatherPanel.jsx', () => ({
   WeatherPanel: () => <section data-testid="weather-panel" />,
 }));
 jest.mock('../features/map/MapView.jsx', () => ({
-  MapView: ({ onSelectPoint, fastestRoute, shadedRoute, selectedRouteType }) => {
+  MapView: ({
+    onSelectPoint,
+    fastestRoute,
+    shadedRoute,
+    selectedRouteType,
+    onOpenGuidedAssistant,
+  }) => {
     let geometry = 'none';
     if (fastestRoute) geometry = JSON.stringify(fastestRoute.geometry.coordinates);
     if (selectedRouteType === 'shaded' && shadedRoute) {
@@ -59,6 +65,14 @@ jest.mock('../features/map/MapView.jsx', () => ({
           Tap Parque
         </button>
         <span data-testid="route-geometry">{geometry}</span>
+        {/* As the real map: the assistant button is in the column of the map. */}
+        {onOpenGuidedAssistant && (
+          <button
+            data-guided-open
+            aria-label="Te ayudo paso a paso"
+            onClick={onOpenGuidedAssistant}
+          />
+        )}
       </div>
     );
   },
@@ -275,5 +289,7 @@ describe('App with the guided assistant (PBI-22)', () => {
 
     // The route panel would repeat its questions: the assistant is the only one.
     expect(screen.queryByRole('button', { name: 'Calcular ruta' })).not.toBeInTheDocument();
+    // Nor is its button on the map while it is open.
+    expect(screen.queryByRole('button', { name: 'Te ayudo paso a paso' })).not.toBeInTheDocument();
   });
 });

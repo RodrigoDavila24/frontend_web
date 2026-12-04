@@ -16,7 +16,7 @@ const renderStep = (id, handlers = {}) =>
   );
 
 describe('GuidedTour', () => {
-  it('shows nine accessible steps with navigation and skip actions', async () => {
+  it('shows the accessible steps with navigation and skip actions', async () => {
     const user = userEvent.setup();
     const next = jest.fn();
     const skip = jest.fn();
@@ -28,6 +28,8 @@ describe('GuidedTour', () => {
       'weather-today',
       'extra-time',
       'compare',
+      'map-3d',
+      'map-wind',
       'start-navigation',
       'current-weather',
       'favorites',
@@ -37,7 +39,7 @@ describe('GuidedTour', () => {
       'aria-modal',
       'true'
     );
-    expect(screen.getByText('Paso 1 de 10')).toBeInTheDocument();
+    expect(screen.getByText('Paso 1 de 12')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(next).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: 'Saltar tutorial' }));
@@ -55,10 +57,26 @@ describe('GuidedTour', () => {
   it('presents the guided assistant (PBI-22) right after the points, pointing at its button', () => {
     renderStep('guided-assistant');
     expect(screen.getByRole('dialog', { name: '¿Prefieres que te guíe?' })).toHaveTextContent(
-      'Pulsa «Te ayudo paso a paso»'
+      'Toca este botón (el bocadillo)'
     );
-    expect(screen.getByText('Paso 2 de 10')).toBeInTheDocument();
+    expect(screen.getByText('Paso 2 de 12')).toBeInTheDocument();
     expect(TOUR_STEPS[stepIndex('guided-assistant')].target).toBe('[data-tour="guided-assistant"]');
+  });
+
+  it('explains the 3D view and the wind button of the map after the comparison', () => {
+    renderStep('map-3d');
+    expect(screen.getByRole('dialog', { name: 'Sol y sombras en 3D' })).toHaveTextContent(
+      'Pulsa «3D» para ver los edificios'
+    );
+    expect(TOUR_STEPS[stepIndex('map-3d')].target).toBe('[data-tour="map-3d"]');
+
+    // The wind button only exists with a route of «Evitar el viento»: else, the place under «3D».
+    const wind = TOUR_STEPS[stepIndex('map-wind')];
+    expect(wind.title).toBe('Tu ruta y el viento');
+    expect(wind.text).toContain('aparece este botón debajo de «3D»');
+    expect(wind.target).toBe('[data-tour="map-wind"]');
+    expect(wind.fallback).toBe('[data-tour="map-3d"]');
+    expect(stepIndex('map-wind')).toBe(stepIndex('map-3d') + 1);
   });
 
   it('explains «Según el tiempo de hoy» on its own step', () => {

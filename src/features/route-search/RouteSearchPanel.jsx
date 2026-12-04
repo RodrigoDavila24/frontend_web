@@ -363,8 +363,6 @@ export function RouteSearchPanel({
   onRequestCurrentLocation = noop,
   onClearGeolocationMessage = noop,
   onCalculateRoute = noop,
-  // The guided assistant (PBI-22), for whoever prefers to be asked one question at a time.
-  onOpenGuidedAssistant = null,
   routeCalculation = { status: 'idle', errorMessage: '' },
   routeType = 'fastest',
   asksSolarDateTime = routeType === 'shaded',
@@ -483,21 +481,6 @@ export function RouteSearchPanel({
         </svg>
       </button>
       <div id="route-search-content" className="route-form">
-        {onOpenGuidedAssistant && (
-          <button
-            type="button"
-            className="guided-open"
-            data-guided-open
-            data-tour="guided-assistant"
-            onClick={onOpenGuidedAssistant}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 5h14v10H9l-4 4V5Z" />
-              <path d="M9 9h6M9 12h4" />
-            </svg>
-            Te ayudo paso a paso
-          </button>
-        )}
         <fieldset className="selection-mode">
           <legend>
             El clic en el mapa fija{' '}

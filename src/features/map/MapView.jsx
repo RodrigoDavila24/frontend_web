@@ -40,6 +40,8 @@ export function MapView({
   onNavigationDrag = noop,
   solarDate,
   solarTime,
+  // The guided assistant (PBI-22): its button goes in the column of the map; null hides it.
+  onOpenGuidedAssistant = null,
 }) {
   const [map, setMap] = useState(null);
   const [view3d, setView3d] = useState(null);
@@ -101,29 +103,51 @@ export function MapView({
           onUserDrag={onNavigationDrag}
         />
       </MapContainer>
-      {hasWind && (
+      {/* The column of buttons under the zoom: the guided assistant (PBI-22), the 3D view and, with
+          «Evitar el viento», the wind of the route right under «3D». */}
+      <div className="map-side-buttons">
+        {onOpenGuidedAssistant && (
+          <button
+            type="button"
+            className="map-side-button map-guided-button"
+            data-guided-open
+            data-tour="guided-assistant"
+            onClick={onOpenGuidedAssistant}
+            aria-label="Te ayudo paso a paso"
+            title="Te ayudo paso a paso"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5h14v10H9l-4 4V5Z" />
+              <path d="M9 9h6M9 12h4" />
+            </svg>
+          </button>
+        )}
         <button
           type="button"
-          className="map-wind-button"
-          aria-pressed={isWindShown}
-          onClick={() => setIsWindShown((shown) => !shown)}
-          aria-label="Pintar la ruta según el viento"
-          title="Pintar la ruta según el viento"
+          className="map-side-button map-3d-button"
+          data-tour="map-3d"
+          onClick={open3d}
+          aria-label="Ver en 3D el sol y las sombras"
+          title="Ver en 3D el sol y las sombras"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8" />
-          </svg>
+          3D
         </button>
-      )}
-      <button
-        type="button"
-        className="map-3d-button"
-        onClick={open3d}
-        aria-label="Ver en 3D el sol y las sombras"
-        title="Ver en 3D el sol y las sombras"
-      >
-        3D
-      </button>
+        {hasWind && (
+          <button
+            type="button"
+            className="map-side-button map-wind-button"
+            data-tour="map-wind"
+            aria-pressed={isWindShown}
+            onClick={() => setIsWindShown((shown) => !shown)}
+            aria-label="Pintar la ruta según el viento"
+            title="Pintar la ruta según el viento"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8" />
+            </svg>
+          </button>
+        )}
+      </div>
       {view3d &&
         // Over the whole page: inside the map it stayed under the panels of the app.
         createPortal(

@@ -77,10 +77,13 @@ describe('RouteResult (PBI-19, sketches «Resultado explicado» and «Ver detall
       'listitem'
     );
     expect(reasons.map((item) => item.textContent)).toEqual([
-      'Vas a la sombra por Calle Alfonso I.',
-      'Evitas el viento de cara de Calle del Coso yendo por Calle de San Miguel.',
+      '«Tu ruta» va más a la sombra por la Calle Alfonso I.',
+      '«Tu ruta» va más resguardada del viento por la Calle de San Miguel y evita el viento de cara de la Calle del Coso.',
     ]);
-    expect(within(reasons[0]).getByText('Vas a la sombra').tagName).toBe('STRONG');
+    expect(within(reasons[0]).getByText('«Tu ruta» va más a la sombra').tagName).toBe('STRONG');
+    expect(within(reasons[1]).getByText('«Tu ruta» va más resguardada del viento').tagName).toBe(
+      'STRONG'
+    );
   });
 
   it('compares the two routes with words and bars for what was asked, and lets choose one', async () => {

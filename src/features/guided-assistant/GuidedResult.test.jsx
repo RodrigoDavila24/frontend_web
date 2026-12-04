@@ -53,7 +53,7 @@ describe('GuidedResult (PBI-22)', () => {
     const reasons = screen.getByRole('list', { name: 'Por qué es tu ruta' });
     expect(reasons).toHaveTextContent('«Tu ruta» va más al sol que la más rápida.');
     expect(reasons).toHaveTextContent(
-      'Pasas junto a esta zona verde: Parque del Tío Jorge, y 2 zonas verdes más.'
+      '«Tu ruta» pasa junto al Parque del Tío Jorge, y 2 zonas verdes más.'
     );
   });
 

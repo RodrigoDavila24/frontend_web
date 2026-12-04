@@ -93,7 +93,7 @@ describe('GuidedTour', () => {
     expect(within(dialog).getByRole('heading', { name: 'Tu ruta · 16 min' })).toBeInTheDocument();
     expect(within(dialog).getByText(/las cifras no son de una ruta real/)).toBeInTheDocument();
     expect(within(dialog).getByRole('list', { name: 'Por qué esta ruta' })).toHaveTextContent(
-      'Vas a la sombra por Calle Alfonso I'
+      '«Tu ruta» va más a la sombra por la Calle Alfonso I'
     );
     const fastest = within(dialog).getByRole('button', { name: /^Más rápida/ });
     expect(fastest).toHaveAttribute('aria-pressed', 'false');

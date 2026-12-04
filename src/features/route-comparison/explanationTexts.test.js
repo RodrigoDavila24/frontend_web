@@ -68,10 +68,10 @@ describe('explanation texts (PBI-19, ADR-038)', () => {
         explanation: { wind: { status: 'available', avoided, via } },
       });
     expect(texts(wind([{ street: 'Paseo de la Independencia' }], []))[1]).toBe(
-      'Evitas Paseo de la Independencia, donde el viento sopla de cara.'
+      '«Tu ruta» evita el viento de cara del Paseo de la Independencia.'
     );
     expect(texts(wind([], [{ street: 'Calle del Coso' }, { street: 'Calle Alfonso I' }]))[1]).toBe(
-      'Vas por Calle del Coso y Calle Alfonso I, más resguardadas del viento.'
+      '«Tu ruta» va más resguardada del viento por la Calle del Coso y la Calle Alfonso I.'
     );
   });
 
@@ -89,8 +89,81 @@ describe('explanation texts (PBI-19, ADR-038)', () => {
       },
     });
     expect(texts(c).slice(1)).toEqual([
-      'Vas al sol por Paseo Independencia.',
-      'Pasas junto a 1 zona verde.',
+      '«Tu ruta» va más al sol por el Paseo Independencia.',
+      '«Tu ruta» pasa junto a 1 zona verde.',
+    ]);
+  });
+
+  // #224: one sentence for each answer, each with its streets, as «Tu ruta va más a la sombra por el
+  // Paseo de Sagasta y el Puente de América».
+  it('says the streets of each answer given, and only of those', () => {
+    const explanation = {
+      sunShade: {
+        status: 'available',
+        kind: 'shade',
+        streets: [{ street: 'Paseo de Sagasta' }, { street: 'Puente de América' }],
+        instead: { street: 'Calle África' },
+      },
+      wind: {
+        status: 'available',
+        avoided: [{ street: 'Avenida de Goya' }],
+        via: [{ street: 'Calle de Rufas' }],
+      },
+      parks: {
+        status: 'available',
+        streets: [{ street: 'Paseo de la Constitución' }, { street: 'Vía Hispanidad' }],
+        named: ['Parque Pignatelli', 'Plaza de los Sitios'],
+        moreNamedCount: 0,
+        unnamedCount: 2,
+      },
+    };
+    const all = comparison({
+      preferences: { sunShade: 'shade', avoidWind: true, preferParks: true },
+      explanation,
+    });
+    const reasons = explanationReasons(all, '«Tu ruta»');
+    expect(reasons.map((reason) => reason.text).slice(1)).toEqual([
+      '«Tu ruta» va más a la sombra por el Paseo de Sagasta y el Puente de América, en vez de por la Calle África, que va al sol.',
+      '«Tu ruta» va más resguardada del viento por la Calle de Rufas y evita el viento de cara de la Avenida de Goya.',
+      '«Tu ruta» pasa por más zonas verdes por el Paseo de la Constitución y la Vía Hispanidad, junto al Parque Pignatelli y la Plaza de los Sitios, y 2 zonas verdes más.',
+    ]);
+    expect(reasons.map((reason) => reason.lead).slice(1)).toEqual([
+      '«Tu ruta» va más a la sombra',
+      '«Tu ruta» va más resguardada del viento',
+      '«Tu ruta» pasa por más zonas verdes',
+    ]);
+
+    // Without «Evitar el viento» nothing of the wind, though the route has less.
+    const shadeOnly = comparison({
+      preferences: { sunShade: 'shade', avoidWind: false, preferParks: false },
+      explanation,
+    });
+    expect(texts(shadeOnly)).toHaveLength(2);
+    expect(texts(shadeOnly).join(' ')).not.toMatch(/viento|verdes/);
+  });
+
+  it('names a street without article when it does not start with a known word', () => {
+    const c = comparison({
+      preferences: { sunShade: 'sun', avoidWind: false, preferParks: true },
+      explanation: {
+        sunShade: {
+          status: 'available',
+          kind: 'sun',
+          streets: [{ street: 'Gran Vía' }],
+          instead: null,
+        },
+        parks: {
+          status: 'available',
+          streets: [],
+          named: ['Estonoesunsolar Coso'],
+          moreNamedCount: 0,
+          unnamedCount: 0,
+        },
+      },
+    });
+    expect(texts(c).slice(1)).toEqual([
+      '«Tu ruta» va más al sol por Gran Vía.',
+      '«Tu ruta» pasa junto a Estonoesunsolar Coso.',
     ]);
   });
 
